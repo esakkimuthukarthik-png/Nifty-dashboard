@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Nifty Institutional AI Dashboard</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+font-family:Arial;
+background:#0f1117;
+color:white;
+text-align:center;
+}
+
+.card{
+background:#1a1d26;
+margin:15px;
+padding:20px;
+border-radius:10px;
+font-size:18px;
+}
+
+.title{
+font-size:30px;
+margin-top:20px;
+}
+
+button{
+padding:12px 20px;
+font-size:18px;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="title">NIFTY OPTIONS INSTITUTION DASHBOARD</div>
+
+<button onclick="loadData()">Refresh Data</button>
+
+<div class="card" id="volume">Volume Signal : Loading</div>
+<div class="card" id="oi">OI Signal : Loading</div>
+<div class="card" id="pcr">PCR : Loading</div>
+<div class="card" id="bias">Market Bias : Loading</div>
+
+<script>
+
+async function loadData(){
+
+let url="https://api.allorigins.win/raw?url=https://www.nseindia.com/api/option-chain-indices?symbol=NIFTY"
+
+let res=await fetch(url)
+
+let data=await res.json()
+
+let records=data.records.data
+
+let callOI=0
+let putOI=0
+
+let callVol=0
+let putVol=0
+
+records.forEach(r=>{
+
+if(r.CE){
+callOI+=r.CE.openInterest
+callVol+=r.CE.totalTradedVolume
+}
+
+if(r.PE){
+putOI+=r.PE.openInterest
+putVol+=r.PE.totalTradedVolume
+}
+
+})
+
+let PCR=(putOI/callOI).toFixed(2)
+
+document.getElementById("pcr").innerHTML="PCR : "+PCR
+
+let volumeSignal="Neutral"
+
+if(putVol>callVol*1.2)
+volumeSignal="Bullish"
+
+if(callVol>putVol*1.2)
+volumeSignal="Bearish"
+
+document.getElementById("volume").innerHTML="Volume Signal : "+volumeSignal
+
+let oiSignal="Neutral"
+
+if(putOI>callOI)
+oiSignal="Bullish"
+
+if(callOI>putOI)
+oiSignal="Bearish"
+
+document.getElementById("oi").innerHTML="OI Signal : "+oiSignal
+
+let bias="Neutral"
+
+if(volumeSignal=="Bullish" && oiSignal=="Bullish")
+bias="Strong Bullish"
+
+if(volumeSignal=="Bearish" && oiSignal=="Bearish")
+bias="Strong Bearish"
+
+document.getElementById("bias").innerHTML="Market Bias : "+bias
+
+}
+
+loadData()
+
+</script>
+
+</body>
+
+</html>
